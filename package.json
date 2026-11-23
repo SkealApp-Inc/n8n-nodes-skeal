@@ -1,11 +1,11 @@
 {
   "name": "n8n-nodes-skeal",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Receive Skeal programme enrollment events in n8n",
   "license": "MIT",
   "author": {
     "name": "SkealApp",
-    "email": "support@trust-app.fr"
+    "email": "skealapp@proton.me"
   },
   "homepage": "https://skeal.app",
   "repository": {
