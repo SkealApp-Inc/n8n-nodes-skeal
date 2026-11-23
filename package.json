@@ -1,0 +1,40 @@
+{
+  "name": "n8n-nodes-skeal",
+  "version": "0.2.0",
+  "description": "Receive Skeal programme enrollment events in n8n",
+  "license": "MIT",
+  "author": {
+    "name": "SkealApp",
+    "email": "support@trust-app.fr"
+  },
+  "homepage": "https://skeal.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SkealApp/n8n-nodes-skeal.git"
+  },
+  "keywords": ["n8n-community-node-package"],
+  "files": ["dist"],
+  "scripts": {
+    "build": "n8n-node build",
+    "lint": "n8n-node lint",
+    "dev": "n8n-node dev"
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "0.57.5",
+    "@types/node": "^22.0.0",
+    "n8n-workflow": "2.16.0",
+    "typescript": "5.9.3"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": ["dist/credentials/SkealOAuth2Api.credentials.js"],
+    "nodes": ["dist/nodes/SkealTrigger/SkealTrigger.node.js"]
+  }
+}
