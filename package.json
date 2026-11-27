@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-skeal",
-  "version": "0.2.1",
-  "description": "Receive Skeal programme enrollment events in n8n",
+  "version": "0.3.0",
+  "description": "Receive Skeal programme events in n8n",
   "license": "MIT",
   "author": {
     "name": "SkealApp",

@@ -5,12 +5,28 @@ import type {
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 import { SKEAL_BASE } from '../../credentials/SkealOAuth2Api.credentials';
 
-const subscriptions = SKEAL_BASE + '/triggers/new-enrollment/subscriptions';
+const subscriptions = SKEAL_BASE + '/triggers/subscriptions';
+const defaultEvent = 'enrollment.created';
+const eventOptions = [
+  { name: 'Calendar Event Created', value: 'calendar.event_created' },
+  { name: 'Calendar Event Deleted', value: 'calendar.event_deleted' },
+  { name: 'Calendar Event Ended', value: 'calendar.event_ended' },
+  { name: 'Calendar Event Started', value: 'calendar.event_started' },
+  { name: 'Course Node Completed', value: 'progress.node_completed' },
+  { name: 'Discord Account Connected', value: 'member.discord_connected' },
+  { name: 'Enrollment Ended', value: 'enrollment.dropped' },
+  { name: 'Lesson Completed via API', value: 'lesson.completed' },
+  { name: 'Module Completed via API', value: 'module.completed' },
+  { name: 'New Enrollment', value: 'enrollment.created' },
+  { name: 'Payment Failed', value: 'payment.failed' },
+  { name: 'Payment Refunded', value: 'payment.refunded' },
+  { name: 'Payment Succeeded', value: 'payment.succeeded' },
+];
 
 type Subscription = { id: string; secret: string };
-type RemoteSubscription = Subscription & { url: string };
+type RemoteSubscription = Subscription & { url: string; events: string[] };
 
-async function request(context: IHookFunctions, method: 'GET' | 'POST' | 'DELETE', id?: string, body?: { url: string }) {
+async function request(context: IHookFunctions, method: 'GET' | 'POST' | 'DELETE', id?: string, body?: { url: string; event: string }) {
   return await context.helpers.httpRequestWithAuthentication.call(context, 'skealOAuth2Api', {
     method,
     url: id ? subscriptions + '/' + encodeURIComponent(id) : subscriptions,
@@ -24,9 +40,13 @@ function storedSubscriptions(context: IHookFunctions) {
   return (data.skealSubscriptions ??= {}) as Record<string, Subscription>;
 }
 
-function storeSubscription(context: IHookFunctions, url: string, hook: RemoteSubscription) {
+function matchesSubscription(hook: RemoteSubscription, url: string, event: string) {
+  return hook?.url === url && Array.isArray(hook.events) && hook.events.length === 1 && hook.events[0] === event;
+}
+
+function storeSubscription(context: IHookFunctions, url: string, event: string, hook: RemoteSubscription) {
   if (typeof hook?.id !== 'string' || !hook.id || typeof hook.secret !== 'string' ||
-      !/^[0-9a-f]{48}$/.test(hook.secret) || hook.url !== url) {
+      !/^[0-9a-f]{48}$/.test(hook.secret) || !matchesSubscription(hook, url, event)) {
     throw new NodeOperationError(context.getNode(), 'Skeal returned an invalid webhook subscription.');
   }
   storedSubscriptions(context)[url] = { id: hook.id, secret: hook.secret };
@@ -39,8 +59,8 @@ export class SkealTrigger implements INodeType {
     icon: { light: 'file:skeal.svg', dark: 'file:skeal.dark.svg' },
     group: ['trigger'],
     version: 1,
-    subtitle: 'New Enrollment',
-    description: 'Starts the workflow when a member enrolls in a Skeal programme',
+    subtitle: '={{$parameter["event"]}}',
+    description: 'Starts the workflow when the selected event occurs in a Skeal programme',
     defaults: { name: 'Skeal Trigger' },
     inputs: [],
     outputs: [NodeConnectionTypes.Main],
@@ -50,8 +70,8 @@ export class SkealTrigger implements INodeType {
       displayName: 'Event',
       name: 'event',
       type: 'options',
-      options: [{ name: 'New Enrollment', value: 'enrollment.created' }],
-      default: 'enrollment.created',
+      options: eventOptions,
+      default: defaultEvent,
     }],
   };
 
@@ -62,10 +82,11 @@ export class SkealTrigger implements INodeType {
         if (!url) return false;
         const hooks = storedSubscriptions(this);
         if (!hooks[url]?.id) return false;
+        const event = this.getNodeParameter('event', defaultEvent) as string;
         try {
           const hook = await request(this, 'GET', hooks[url].id);
-          if (hook.url !== url) return false;
-          storeSubscription(this, url, hook);
+          if (!matchesSubscription(hook, url, event)) return false;
+          storeSubscription(this, url, event, hook);
           return true;
         } catch (error) {
           const failure = error as { httpCode?: string; statusCode?: number; response?: { status?: number } };
@@ -76,8 +97,9 @@ export class SkealTrigger implements INodeType {
       async create(this: IHookFunctions) {
         const url = this.getNodeWebhookUrl('default');
         if (!url) throw new NodeOperationError(this.getNode(), 'Set the public HTTPS webhook URL for your n8n instance.');
-        const hook = await request(this, 'POST', undefined, { url });
-        storeSubscription(this, url, hook);
+        const event = this.getNodeParameter('event', defaultEvent) as string;
+        const hook = await request(this, 'POST', undefined, { url, event });
+        storeSubscription(this, url, event, hook);
         return true;
       },
       async delete(this: IHookFunctions) {
@@ -108,7 +130,7 @@ export class SkealTrigger implements INodeType {
     }
 
     const body = this.getBodyData();
-    if (body.event !== this.getNodeParameter('event')) return { webhookResponse: 'OK' };
+    if (body.event !== this.getNodeParameter('event', defaultEvent)) return { webhookResponse: 'OK' };
     return { workflowData: [this.helpers.returnJsonArray([body])] };
   }
 }

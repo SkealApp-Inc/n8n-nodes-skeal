@@ -1,6 +1,6 @@
 # Skeal for n8n
 
-**Skeal Trigger** starts an n8n workflow when a member enrolls in a [Skeal](https://skeal.app) programme.
+**Skeal Trigger** starts an n8n workflow when the selected event occurs in a [Skeal](https://skeal.app) programme.
 
 ## Install
 
@@ -18,9 +18,17 @@ Skeal binds each credential to one programme and one HTTPS n8n instance. Use the
 
 ## Run a workflow
 
-Choose **New Enrollment** in **Skeal Trigger**, add your action, then save and activate the workflow. The trigger subscribes automatically. For example, connect it to the Google Sheets **Append Row** action and map `{{$json.data.enrollment_id}}` and `{{$json.data.programme_title}}` to spreadsheet columns. To verify delivery, enroll a test member and open **Executions** in n8n.
+Choose an **Event** in **Skeal Trigger** and add your action. To test, select **Listen for test event** in n8n and perform the matching action in the connected Skeal programme. Save and activate the workflow for ongoing delivery. Each trigger subscribes to its selected event automatically.
 
-The output contains the event ID, type (`enrollment.created`), time and programme ID. Its `data` object includes `enrollment_id`, `user_id`, `programme_id`, `programme_title`, `enrolled_at` and `purchase_type`.
+| Category | Events |
+| --- | --- |
+| Enrollments | `enrollment.created`, `enrollment.dropped` |
+| Members | `member.discord_connected` |
+| Progress | `lesson.completed` and `module.completed` via the API, `progress.node_completed` |
+| Payments | `payment.succeeded`, `payment.failed`, `payment.refunded` |
+| Calendar | `calendar.event_created`, `calendar.event_deleted`, `calendar.event_started`, `calendar.event_ended` |
+
+The output contains `id`, `event`, `created_at`, `programme_id` and an event-specific `data` object. **New Enrollment** is the default for new and existing workflows. For example, with the Google Sheets **Append Row** action, map `{{$json.data.enrollment_id}}` and `{{$json.data.programme_title}}` to spreadsheet columns.
 
 If the redirect is rejected, compare the OAuth Redirect URL in n8n against the URL registered in Skeal. If workflow activation reports an invalid webhook URL, check the HTTPS origin, public webhook URL and n8n endpoint paths. After revoking a credential, reconnect it and activate the workflow again.
 
