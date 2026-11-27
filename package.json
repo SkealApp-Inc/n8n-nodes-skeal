@@ -10,7 +10,7 @@
   "homepage": "https://skeal.app",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SkealApp/n8n-nodes-skeal.git"
+    "url": "git+https://github.com/SkealApp-Inc/n8n-nodes-skeal.git"
   },
   "keywords": ["n8n-community-node-package"],
   "files": ["dist"],

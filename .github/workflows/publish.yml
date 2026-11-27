@@ -5,7 +5,7 @@ on:
 
 jobs:
   publish:
-    if: github.repository == 'SkealApp/n8n-nodes-skeal' && github.ref_name == github.event.repository.default_branch
+    if: github.repository == 'SkealApp-Inc/n8n-nodes-skeal' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     permissions:
       contents: read

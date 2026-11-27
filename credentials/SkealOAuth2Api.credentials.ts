@@ -10,7 +10,7 @@ export class SkealOAuth2Api implements ICredentialType {
     dark: 'file:../nodes/SkealTrigger/skeal.dark.svg',
   } as const;
   extends = ['oAuth2Api'];
-  documentationUrl = 'https://github.com/SkealApp/n8n-nodes-skeal#connect-skeal';
+  documentationUrl = 'https://github.com/SkealApp-Inc/n8n-nodes-skeal#connect-skeal';
   properties: INodeProperties[] = [
     { displayName: 'Grant Type', name: 'grantType', type: 'hidden', default: 'pkce' },
     { displayName: 'Authorization URL', name: 'authUrl', type: 'hidden', default: SKEAL_BASE + '/oauth/authorize' },
